@@ -4,3 +4,4 @@ fn dummy_test() {
 }
 
 pub mod config;
+pub mod completion;

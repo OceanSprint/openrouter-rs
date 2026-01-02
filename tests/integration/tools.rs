@@ -123,6 +123,7 @@ async fn test_assistant_message_with_tool_calls() {
             name: "test_function".to_string(),
             arguments: r#"{"param": "value"}"#.to_string(),
         },
+        index: None,
     };
     
     let assistant_msg = Message::assistant_with_tool_calls("I'll help you with that", vec![tool_call]);
@@ -282,6 +283,7 @@ fn create_test_tool_call(tool_name: &str, arguments: &str) -> ToolCall {
             name: tool_name.to_string(),
             arguments: arguments.to_string(),
         },
+        index: None,
     }
 }
 

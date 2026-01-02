@@ -5,24 +5,33 @@ use serde_json::Value;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ReasoningDetail {
-    /// The type of reasoning block (e.g., "reasoning.text")
+    /// The type of reasoning block (e.g., "reasoning.text", "reasoning.encrypted")
     #[serde(rename = "type")]
     pub block_type: String,
     /// The actual reasoning content (Anthropic uses "text" field)
-    #[serde(alias = "content")]
-    pub text: String,
+    #[serde(alias = "content", default)]
+    pub text: Option<String>,
+    /// Encrypted reasoning data (Gemini uses "data" field)
+    #[serde(default)]
+    pub data: Option<String>,
     /// Cryptographic signature (Anthropic specific)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub signature: Option<String>,
-    /// Format identifier (Anthropic specific)
+    /// Format identifier
     #[serde(skip_serializing_if = "Option::is_none")]
     pub format: Option<String>,
+    /// ID of the reasoning block (Gemini specific)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Index of the reasoning block (Gemini specific)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub index: Option<u32>,
 }
 
 impl ReasoningDetail {
     /// Get the content/text of this reasoning detail
-    pub fn content(&self) -> &str {
-        &self.text
+    pub fn content(&self) -> Option<&str> {
+        self.text.as_deref().or(self.data.as_deref())
     }
 
     /// Get the type of this reasoning block
@@ -53,6 +62,8 @@ pub struct ToolCall {
     #[serde(rename = "type")]
     pub type_: String, // Always "function" according to TS type
     pub function: FunctionCall,
+    #[serde(default)]
+    pub index: Option<u32>,
 }
 
 impl ToolCall {
@@ -248,6 +259,8 @@ pub struct NonChatChoice {
     pub finish_reason: Option<FinishReason>,
     pub text: String,
     pub error: Option<ErrorResponse>,
+    pub index: Option<u32>,
+    pub logprobs: Option<serde_json::Value>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -256,6 +269,8 @@ pub struct NonStreamingChoice {
     pub native_finish_reason: Option<String>,
     pub message: Message,
     pub error: Option<ErrorResponse>,
+    pub index: Option<u32>,
+    pub logprobs: Option<serde_json::Value>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -264,6 +279,8 @@ pub struct StreamingChoice {
     pub native_finish_reason: Option<String>,
     pub delta: Delta,
     pub error: Option<ErrorResponse>,
+    pub index: Option<u32>,
+    pub logprobs: Option<serde_json::Value>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -275,6 +292,9 @@ pub struct Message {
     pub reasoning: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reasoning_details: Option<Vec<ReasoningDetail>>,
+    pub refusal: Option<String>,
+    #[serde(default)]
+    pub annotations: Option<Vec<serde_json::Value>>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -286,6 +306,7 @@ pub struct Delta {
     pub reasoning: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reasoning_details: Option<Vec<ReasoningDetail>>,
+    pub refusal: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
